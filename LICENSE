@@ -1,0 +1,40 @@
+MIT License
+
+Copyright (c) 2026 Bookmark Bridge contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## Third-party notices
+
+This project is a fork of and contains code derived from:
+
+- **chromium-bookmarks-mcp** — https://github.com/wickes1/chromium-bookmarks-mcp
+  Copyright (c) Wickes1 · MIT License
+  The browser-extension connection layer, native-messaging registration,
+  service-worker keepalive, and the original test harness come from this project.
+  Its license text is preserved at `_research/wickes1/LICENSE`.
+
+Design and implementation approaches were studied from (no code copied):
+
+- chrome-bookmarks-mcp — https://github.com/sirwilliamiv/chrome-bookmarks-mcp (MIT)
+- chrome-bookmarks-mcp — https://github.com/caelum29/chrome-bookmarks-mcp (MIT)
+
+See `docs/借鉴清单.md` for exactly what was borrowed and what was deliberately changed.

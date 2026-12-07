@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>收藏夹整理</title>
+  <style>
+    :root { --fg:#1f2328; --muted:#6b7280; --line:#e5e7eb; --ok:#1b5e20; --bad:#b3261e; }
+    * { box-sizing: border-box; }
+    body { margin:0; padding:14px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+           font-size:13px; color:var(--fg); background:#fff; }
+    h1 { font-size:15px; margin:0 0 3px; }
+    .sub { color:var(--muted); font-size:11px; margin-bottom:12px; }
+    .status { display:flex; align-items:center; gap:8px; padding:8px 10px;
+              border:1px solid var(--line); border-radius:8px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#f44336; flex-shrink:0; }
+    .dot.on { background:#4caf50; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+    .card { border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+    .card b { display:block; font-size:17px; font-weight:600; }
+    .card span { color:var(--muted); font-size:11px; }
+    .actions { display:flex; flex-direction:column; gap:8px; }
+    button { width:100%; padding:8px 12px; font-size:13px; font-family:inherit; border-radius:8px;
+             border:1px solid var(--line); background:#fff; color:var(--fg); cursor:pointer; }
+    button:hover:not(:disabled) { background:#f6f7f8; }
+    button:disabled { opacity:.5; cursor:default; }
+    button.primary { background:#1f2328; color:#fff; border-color:#1f2328; }
+    button.primary:hover:not(:disabled) { background:#33383d; }
+    button.danger { color:var(--bad); border-color:#f3c6c2; }
+    .row { display:flex; gap:8px; }
+    .row button { flex:1; }
+    .result { margin-top:10px; padding:9px 11px; border-radius:8px; background:#f6f7f8;
+              line-height:1.5; display:none; white-space:pre-wrap; }
+    .result.show { display:block; }
+    .result.bad { background:#fdecea; color:var(--bad); }
+    .result.good { background:#eef7ee; color:var(--ok); }
+    .panel { margin-top:12px; border:1px solid var(--line); border-radius:8px; padding:10px 11px; display:none; }
+    .panel.show { display:block; }
+    .panel h2 { font-size:12px; margin:0 0 6px; color:var(--muted); font-weight:600;
+                letter-spacing:.02em; text-transform:none; }
+    .summary { line-height:1.5; margin-bottom:8px; }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .chip { background:#f2f3f5; border-radius:999px; padding:2px 8px; font-size:11px; color:#374151; }
+    .diff { list-style:none; margin:0 0 8px; padding:0; max-height:180px; overflow:auto;
+            border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .diff li { padding:5px 2px; border-bottom:1px dashed var(--line); font-size:11.5px; line-height:1.45; }
+    .diff li:last-child { border-bottom:none; }
+    .diff .to { color:var(--muted); }
+    .more { font-size:11px; color:var(--muted); margin-bottom:8px; }
+    .guard { font-size:11.5px; color:var(--bad); line-height:1.5; margin-bottom:8px; }
+    label.check { display:flex; align-items:center; gap:6px; font-size:11.5px;
+                  color:var(--muted); margin-bottom:8px; cursor:pointer; }
+    label.check input { margin:0; }
+    .list { list-style:none; margin:0 0 10px; padding:0; }
+    .list li { border-bottom:1px solid var(--line); padding:6px 0; font-size:11.5px; line-height:1.5; }
+    .list li:last-child { border-bottom:none; }
+    .list .meta { color:var(--muted); }
+    .list .ops { display:flex; gap:6px; margin-top:4px; }
+    .list .ops button { width:auto; padding:3px 9px; font-size:11px; }
+    .hint { margin-top:12px; color:var(--muted); font-size:11px; line-height:1.55; }
+    details { margin-top:12px; border:1px solid var(--line); border-radius:8px; padding:8px 11px; }
+    summary { cursor:pointer; font-size:12px; color:var(--muted); }
+    details > * { margin-top:8px; }
+  </style>
+</head>
+<body>
+  <h1>收藏夹整理</h1>
+  <div class="sub">先看后写 · 可撤销 · 零联网</div>
+
+  <div class="status">
+    <div id="dot" class="dot"></div>
+    <span id="status-text">检查中…</span>
+  </div>
+
+  <div class="grid">
+    <div class="card"><b id="stat-bookmarks">—</b><span>书签</span></div>
+    <div class="card"><b id="stat-folders">—</b><span>文件夹</span></div>
+    <div class="card"><b id="stat-inbox">—</b><span>待归类</span></div>
+    <div class="card"><b id="stat-undo">—</b><span>可撤销</span></div>
+  </div>
+
+  <div class="actions">
+    <button id="organize-btn" class="primary" type="button">一键整理（先预览）</button>
+    <button id="refresh-btn" type="button">刷新报告</button>
+  </div>
+
+  <!-- 预览卡：建了计划还没应用 -->
+  <div id="preview-panel" class="panel">
+    <h2>将要发生什么（还没写入）</h2>
+    <div id="preview-summary" class="summary"></div>
+    <div id="preview-chips" class="chips"></div>
+    <ul id="preview-diff" class="diff"></ul>
+    <div id="preview-more" class="more" hidden></div>
+    <div id="preview-stats" class="more"></div>
+    <div id="preview-guard" class="guard" hidden></div>
+    <label id="allow-wrap" class="check" hidden>
+      <input id="allow-guards" type="checkbox" />
+      这次允许新建小夹 / 移动近期动过的书签（重试）
+    </label>
+    <div class="row">
+      <button id="apply-btn" class="primary" type="button">应用</button>
+      <button id="cancel-btn" type="button">取消</button>
+    </div>
+  </div>
+
+  <div id="result" class="result"></div>
+
+  <details id="history">
+    <summary>计划与历史</summary>
+    <h2>待应用计划</h2>
+    <ul id="pending-list" class="list"><li class="meta">加载中…</li></ul>
+    <h2>撤销栈（最近 5 条）</h2>
+    <ul id="undo-list" class="list"><li class="meta">加载中…</li></ul>
+  </details>
+
+  <div class="actions" style="margin-top:12px">
+    <button id="ai-btn" type="button">复制整理请求（交给对话里的 AI）</button>
+  </div>
+
+  <div class="hint">
+    一键整理只做<b>确定性</b>的规则归位：先建计划给你看去向，点「应用」才写入，
+    写入后随时能撤销。冻结区不会被碰。<br />
+    侧边栏<b>不调模型、不联网</b>；要让 AI 重新理解体系，用上面的「复制整理请求」粘到对话里。
+  </div>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

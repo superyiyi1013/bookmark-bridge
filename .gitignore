@@ -1,0 +1,33 @@
+# ---- 依赖与构建产物（可重新生成，不入库）----
+node_modules/
+dist/
+.output/
+.wxt/
+*.exe
+*.zip
+*.tgz
+
+# ---- 本地环境与编辑器 ----
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ---- 用户隐私数据：绝不入库 ----
+# 真实书签导出与备份，含主机名、标题、可能带凭据的查询串
+favorites_*.html
+_backups/
+_analysis/
+
+# ---- 仅供本地阅读的第三方克隆（借鉴结论已写进 docs/借鉴清单.md）----
+_research/caelum29/
+_research/sirwilliamiv/
+
+# ---- 本地调试产物 ----
+_research/_pinned_key.txt
+_research/_pinned_id.txt
+_research/_args.json
